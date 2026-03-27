@@ -1,0 +1,8 @@
+# Modify to your needs and installation
+{
+  "output_dir": "/mnt/abs-files/audiobooks",
+  "cookies_file": "/opt/youtube-audiobook-web/cookies.txt",
+  "abs_url": "http://localhost:13378",
+  "abs_token": "Put-your-ABS-token-here",
+  "abs_library_id": "This-should-be-filled-automaticly"
+}

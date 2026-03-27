@@ -1,0 +1,1264 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>YT → Audiobook</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=DM+Sans:wght@300;400;500&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:        #f4f1ec;
+  --surface:   #ffffff;
+  --border:    #e0d9d0;
+  --border2:   #ccc4b8;
+  --text:      #1c1917;
+  --muted:     #78716c;
+  --accent:    #2d6a4f;
+  --accent-lt: #e8f3ee;
+  --accent-dk: #1e4d38;
+  --red:       #b91c1c;
+  --red-lt:    #fef2f2;
+  --stripe:    #faf8f5;
+  --font-s:    'Cormorant Garamond', Georgia, serif;
+  --font-b:    'DM Sans', system-ui, sans-serif;
+  --font-m:    'DM Mono', monospace;
+  --r:         6px;
+  --sh:        0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+}
+html { font-size: 15px; }
+body { background: var(--bg); color: var(--text); font-family: var(--font-b); font-weight: 300; min-height: 100vh; }
+
+/* ── Header ──────────────────────────────── */
+header {
+  background: var(--surface); border-bottom: 1px solid var(--border);
+  padding: 0 2rem; height: 52px;
+  display: flex; align-items: center; justify-content: space-between;
+  position: sticky; top: 0; z-index: 300;
+}
+.logo { font-family: var(--font-s); font-size: 1.25rem; font-weight: 600; display: flex; align-items: center; gap: .4rem; }
+.logo-sep { color: var(--accent); font-style: italic; }
+.sys-pill {
+  display: flex; align-items: center; gap: .35rem;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 20px;
+  padding: .2rem .75rem; font-family: var(--font-m); font-size: .68rem; color: var(--muted);
+}
+.dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+.dot.ok  { background: #22c55e; box-shadow: 0 0 0 2px #dcfce7; }
+.dot.err { background: var(--red); box-shadow: 0 0 0 2px #fee2e2; }
+
+/* ── Layout ──────────────────────────────── */
+.page { max-width: 1000px; margin: 0 auto; padding: 2.5rem 2rem 5rem; }
+.section { margin-bottom: .85rem; }
+.section-label {
+  font-family: var(--font-m); font-size: .65rem; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--muted); margin-bottom: .4rem; padding-left: 1px;
+}
+.box { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); box-shadow: var(--sh); }
+
+/* ── Base inputs ─────────────────────────── */
+input[type="text"], input[type="url"], input[type="number"], input[type="password"], textarea {
+  width: 100%; background: var(--bg); border: 1px solid var(--border);
+  border-radius: calc(var(--r) - 2px); color: var(--text);
+  font-family: var(--font-b); font-size: .88rem; font-weight: 300;
+  padding: .5rem .7rem; outline: none; transition: border-color .15s, box-shadow .15s;
+}
+input:focus, textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(45,106,79,.1); }
+textarea { resize: vertical; min-height: 88px; font-family: var(--font-m); font-size: .78rem; }
+
+label {
+  display: block; font-family: var(--font-m); font-size: .67rem;
+  letter-spacing: .07em; text-transform: uppercase; color: var(--muted); margin-bottom: .2rem;
+}
+.form-inner { padding: .75rem; display: flex; flex-direction: column; gap: .65rem; }
+
+/* ── Grid helpers ────────────────────────── */
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: .65rem; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: .65rem; }
+.g-year { display: grid; grid-template-columns: 1fr 110px; gap: .65rem; }
+@media (max-width: 560px) { .g2, .g3, .g-year { grid-template-columns: 1fr; } }
+
+/* ── Buttons ─────────────────────────────── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+  border: none; border-radius: calc(var(--r) - 2px);
+  font-family: var(--font-m); font-weight: 500; cursor: pointer;
+  transition: all .15s; white-space: nowrap;
+}
+.btn-ghost  { background: var(--bg); border: 1px solid var(--border); color: var(--muted); font-size: .72rem; padding: .48rem .9rem; }
+.btn-ghost:hover:not(:disabled)  { border-color: var(--border2); color: var(--text); }
+.btn-accent { background: var(--accent); color: #fff; font-size: .8rem; padding: .58rem 1.2rem; }
+.btn-accent:hover:not(:disabled) { background: var(--accent-dk); }
+.btn-accent:disabled { opacity: .4; cursor: not-allowed; }
+.btn-full { width: 100%; padding: .78rem; font-size: .82rem; border-radius: var(--r); }
+
+/* ── Combobox ────────────────────────────── */
+.cb-wrap { position: relative; }
+.cb-indicator {
+  position: absolute; right: .55rem; top: 50%; transform: translateY(-50%);
+  font-size: .65rem; color: var(--accent); opacity: .8; pointer-events: none;
+  font-family: var(--font-m); letter-spacing: .04em;
+}
+.cb-wrap input { padding-right: 2.4rem; }
+
+/* Dropdown is a PORTAL — appended to <body>, positioned via JS */
+.cb-portal {
+  position: fixed; z-index: 9999;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 0 0 var(--r) var(--r);
+  box-shadow: 0 8px 24px rgba(0,0,0,.12);
+  max-height: 220px; overflow-y: auto;
+  min-width: 180px;
+}
+.cb-portal::-webkit-scrollbar { width: 4px; }
+.cb-portal::-webkit-scrollbar-thumb { background: var(--border2); }
+.cb-option {
+  padding: .45rem .75rem; cursor: pointer; font-size: .85rem;
+  border-bottom: 1px solid var(--border); line-height: 1.3; outline: none;
+}
+.cb-option:last-child { border-bottom: none; }
+.cb-option:hover, .cb-option:focus { background: var(--accent-lt); color: var(--accent-dk); }
+.cb-empty {
+  padding: .45rem .75rem; color: var(--muted);
+  font-size: .78rem; font-family: var(--font-m); font-style: italic;
+}
+
+/* ── URL ─────────────────────────────────── */
+.url-row { display: flex; gap: .5rem; padding: .65rem; }
+
+/* ── Preview ─────────────────────────────── */
+.preview { display: none; border-top: 1px solid var(--border); padding: .6rem .7rem; align-items: center; gap: .7rem; }
+.preview.show { display: flex; }
+.prev-thumb { width: 68px; height: 38px; object-fit: cover; border-radius: 3px; flex-shrink: 0; background: var(--bg); }
+.prev-info  { flex: 1; min-width: 0; }
+.prev-title { font-size: .88rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.prev-meta  { font-family: var(--font-m); font-size: .68rem; color: var(--muted); margin-top: .1rem; }
+.badge {
+  display: inline-block; background: var(--accent-lt); color: var(--accent-dk);
+  font-family: var(--font-m); font-size: .62rem; letter-spacing: .06em;
+  text-transform: uppercase; padding: .1rem .38rem; border-radius: 3px; margin-right: .3rem;
+}
+
+/* ── Playlist panel ──────────────────────── */
+.playlist-panel { display: none; border-top: 1px solid var(--border); }
+.playlist-panel.show { display: block; }
+.playlist-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: .6rem .75rem; border-bottom: 1px solid var(--border); gap: .75rem;
+}
+.playlist-title-text { font-size: .88rem; }
+.playlist-sub { font-family: var(--font-m); font-size: .68rem; color: var(--muted); }
+.pl-col-head {
+  display: grid; grid-template-columns: 24px 52px 1fr 58px;
+  gap: .5rem; align-items: center; padding: .3rem .75rem;
+  border-bottom: 1px solid var(--border); background: var(--stripe);
+}
+.pl-col-head span { font-family: var(--font-m); font-size: .62rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); }
+.pl-list { max-height: 520px; overflow-y: auto; }
+.pl-list::-webkit-scrollbar { width: 4px; }
+.pl-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+
+/* Row: checkbox | thumb | content-block | duration */
+.pl-row {
+  display: grid; grid-template-columns: 24px 52px 1fr 58px;
+  gap: .5rem; align-items: start; padding: .5rem .75rem;
+  border-bottom: 1px solid var(--border); transition: background .1s;
+}
+.pl-row:last-child { border-bottom: none; }
+.pl-row:hover { background: var(--stripe); }
+.pl-row.deselected { opacity: .4; }
+.pl-check { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; flex-shrink: 0; margin-top: .3rem; }
+.pl-thumb { width: 52px; height: 29px; object-fit: cover; border-radius: 2px; background: var(--bg); flex-shrink: 0; margin-top: .15rem; }
+
+/* Content block inside row: title on top, author+series below */
+.pl-content { display: flex; flex-direction: column; gap: .3rem; min-width: 0; }
+.pl-row-meta { display: grid; grid-template-columns: 1fr 1fr; gap: .35rem; }
+
+.pl-input {
+  width: 100%; background: transparent; border: 1px solid transparent;
+  border-radius: 3px; color: var(--text); font-family: var(--font-b);
+  font-size: .8rem; font-weight: 300; padding: .2rem .38rem;
+  outline: none; transition: border-color .15s, background .15s;
+}
+.pl-input:hover  { border-color: var(--border); background: var(--bg); }
+.pl-input:focus  { border-color: var(--accent); background: var(--bg); }
+.pl-input.pl-sub { font-size: .75rem; color: var(--muted); }
+.pl-input.pl-sub::placeholder { color: var(--border2); }
+.pl-dur { font-family: var(--font-m); font-size: .7rem; color: var(--muted); text-align: right; padding-top: .25rem; }
+
+/* ── Chapter toggle ──────────────────────── */
+.ch-tabs { display: flex; gap: .4rem; padding: .6rem .75rem .35rem; }
+.ch-tab {
+  flex: 1; padding: .42rem; background: var(--bg);
+  border: 1px solid var(--border); border-radius: 4px;
+  font-family: var(--font-m); font-size: .68rem; text-transform: uppercase;
+  letter-spacing: .05em; color: var(--muted); cursor: pointer; text-align: center; transition: all .15s;
+}
+.ch-tab.on { border-color: var(--accent); color: var(--accent); background: var(--accent-lt); }
+.ch-hint { font-size: .76rem; color: var(--muted); padding: .2rem .75rem .7rem; line-height: 1.5; }
+.ch-body { padding: 0 .75rem .75rem; display: none; }
+.ch-body.show { display: block; }
+
+/* ── ABS Integration ─────────────────────── */
+.abs-status-row {
+  display: flex; align-items: center; gap: .6rem; padding: .6rem .75rem;
+}
+.abs-badge {
+  font-family: var(--font-m); font-size: .68rem;
+  padding: .18rem .55rem; border-radius: 3px; flex-shrink: 0;
+}
+.abs-badge.ok  { background: var(--accent-lt); color: var(--accent-dk); }
+.abs-badge.off { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+.abs-info { flex: 1; font-family: var(--font-m); font-size: .74rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.abs-panel { display: none; border-top: 1px solid var(--border); padding: .65rem .75rem; }
+.abs-panel.show { display: block; }
+.abs-form { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; margin-bottom: .55rem; }
+@media (max-width: 560px) { .abs-form { grid-template-columns: 1fr; } }
+.abs-actions { display: flex; gap: .5rem; align-items: center; }
+.abs-hint {
+  font-size: .73rem; color: var(--muted); line-height: 1.6;
+  margin-top: .55rem; padding: .45rem .6rem;
+  background: var(--stripe); border: 1px solid var(--border); border-radius: 4px;
+}
+.abs-hint strong { color: var(--text); font-weight: 500; }
+
+/* ── Cookie section ──────────────────────── */
+.cookie-status-row { display: flex; align-items: center; gap: .6rem; padding: .6rem .75rem; }
+.cookie-badge { font-family: var(--font-m); font-size: .68rem; padding: .18rem .55rem; border-radius: 3px; flex-shrink: 0; }
+.cookie-badge.ok  { background: var(--accent-lt); color: var(--accent-dk); }
+.cookie-badge.off { background: var(--bg); color: var(--muted); border: 1px solid var(--border); }
+.cookie-info { flex: 1; font-family: var(--font-m); font-size: .74rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cookie-panel { display: none; border-top: 1px solid var(--border); padding: .65rem .75rem; }
+.cookie-panel.show { display: block; }
+.cookie-textarea {
+  width: 100%; min-height: 130px; resize: vertical;
+  font-family: var(--font-m); font-size: .72rem; line-height: 1.5;
+  background: var(--bg); border: 1px solid var(--border); border-radius: 4px;
+  padding: .5rem .65rem; color: var(--text); outline: none; transition: border-color .15s;
+}
+.cookie-textarea:focus { border-color: var(--accent); }
+.cookie-textarea::placeholder { color: var(--border2); }
+.cookie-actions { display: flex; gap: .5rem; margin-top: .5rem; align-items: center; }
+.cookie-steps {
+  font-size: .73rem; color: var(--muted); line-height: 1.65;
+  margin-top: .55rem; padding: .5rem .65rem;
+  background: var(--stripe); border: 1px solid var(--border); border-radius: 4px;
+}
+.cookie-steps code { color: var(--accent); font-family: var(--font-m); font-size: .71rem; }
+.cookie-steps strong { color: var(--text); font-weight: 500; }
+
+/* ── Directory picker ────────────────────── */
+.dir-row { display: flex; align-items: center; gap: .5rem; padding: .6rem .75rem; }
+.dir-path { flex: 1; font-family: var(--font-m); font-size: .78rem; color: var(--text); background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: .42rem .65rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dir-browser { display: none; border-top: 1px solid var(--border); padding: .5rem .75rem .75rem; }
+.dir-browser.show { display: block; }
+.dir-crumb { font-family: var(--font-m); font-size: .7rem; color: var(--muted); margin-bottom: .4rem; }
+.dir-list { border: 1px solid var(--border); border-radius: 4px; max-height: 200px; overflow-y: auto; background: var(--bg); }
+.dir-list::-webkit-scrollbar { width: 4px; }
+.dir-list::-webkit-scrollbar-thumb { background: var(--border2); border-radius: 2px; }
+.dir-entry { display: flex; align-items: center; gap: .5rem; padding: .42rem .65rem; cursor: pointer; font-size: .82rem; border-bottom: 1px solid var(--border); transition: background .1s; }
+.dir-entry:last-child { border-bottom: none; }
+.dir-entry:hover { background: var(--accent-lt); }
+.dir-actions { display: flex; align-items: center; gap: .4rem; margin-top: .5rem; }
+.dir-new { flex: 1; font-family: var(--font-m); font-size: .78rem; background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: .32rem .55rem; color: var(--text); outline: none; }
+.dir-new:focus { border-color: var(--accent); }
+
+/* ── Progress ────────────────────────────── */
+.progress-wrap { display: none; border-top: 1px solid var(--border); padding: .75rem; }
+.progress-wrap.show { display: block; }
+.progress-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: .4rem; }
+.progress-label { font-size: .8rem; }
+.progress-pct { font-family: var(--font-m); font-size: .75rem; color: var(--accent); font-weight: 500; }
+.progress-track { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; margin-bottom: .6rem; }
+.progress-fill { height: 100%; width: 0%; background: var(--accent); border-radius: 2px; transition: width .3s ease; }
+.log-box { background: var(--bg); border: 1px solid var(--border); border-radius: 4px; padding: .55rem .7rem; height: 150px; overflow-y: auto; font-family: var(--font-m); font-size: .72rem; line-height: 1.7; color: var(--muted); }
+.log-box::-webkit-scrollbar { width: 3px; }
+.log-box::-webkit-scrollbar-thumb { background: var(--border2); }
+.log-line.hi  { color: var(--accent); }
+.log-line.err { color: var(--red); }
+
+/* ── Done / Error ────────────────────────── */
+.done-section { display: none; margin-top: .85rem; }
+.done-section.show { display: block; }
+.done-item { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: .65rem .75rem; border-bottom: 1px solid var(--border); }
+.done-item:last-child { border-bottom: none; }
+.done-name { font-family: var(--font-m); font-size: .78rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.done-sub  { font-size: .7rem; color: var(--muted); margin-top: .1rem; }
+.done-ok   { font-family: var(--font-m); font-size: .72rem; color: var(--accent); flex-shrink: 0; }
+.err-banner { display: none; background: var(--red-lt); border: 1px solid #fca5a5; border-radius: var(--r); padding: .6rem .85rem; font-size: .83rem; color: var(--red); margin-top: .75rem; line-height: 1.5; white-space: pre-wrap; }
+.err-banner.show { display: block; }
+
+/* ── Misc ────────────────────────────────── */
+.sep  { height: 1px; background: var(--border); }
+.spin { display: inline-block; width: 11px; height: 11px; border: 1.5px solid var(--border2); border-top-color: var(--accent); border-radius: 50%; animation: spin .7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">YT <span class="logo-sep">→</span> Audiobook</div>
+  <div class="sys-pill">
+    <span class="dot {{ 'ok' if ffmpeg_ok else 'err' }}"></span>
+    <span>{{ encoder }}</span>
+  </div>
+</header>
+
+<div class="page">
+
+  <!-- ① URL ──────────────────────────────── -->
+  <div class="section">
+    <div class="section-label">URL</div>
+    <div class="box">
+      <div class="url-row">
+        <input type="url" id="urlInput" placeholder="https://www.youtube.com/watch?v=… oder playlist?list=…" autocomplete="off" spellcheck="false">
+        <button class="btn btn-ghost" id="btnFetch" onclick="fetchInfo()">
+          <span id="fetchSpin" style="display:none" class="spin"></span>
+          <span id="fetchTxt">Prüfen</span>
+        </button>
+      </div>
+      <div class="preview" id="preview">
+        <img class="prev-thumb" id="prevThumb" src="" alt="">
+        <div class="prev-info">
+          <div class="prev-title" id="prevTitle"></div>
+          <div class="prev-meta"  id="prevMeta"></div>
+        </div>
+      </div>
+      <div class="playlist-panel" id="playlistPanel">
+        <div class="playlist-header">
+          <div>
+            <div class="playlist-title-text" id="plTitle"></div>
+            <div class="playlist-sub" id="plSub"></div>
+          </div>
+          <div style="display:flex;align-items:center;gap:.5rem;flex-shrink:0">
+            <button class="btn btn-ghost" onclick="toggleAll()" id="btnToggleAll" style="font-size:.7rem;padding:.38rem .7rem;">Alle ab</button>
+          </div>
+        </div>
+        <div class="pl-col-head">
+          <span></span><span>Cover</span>
+          <span>Titel / Autor / Serie</span>
+          <span style="text-align:right">Länge</span>
+        </div>
+        <div class="pl-list" id="plList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ② Metadaten ─────────────────────────── -->
+  <div class="section">
+    <div class="section-label">Metadaten
+      <span id="metaSubLabel" style="font-size:.62rem;color:var(--muted);letter-spacing:0;text-transform:none;margin-left:.3rem;"></span>
+      <span id="absDataStatus" style="font-size:.62rem;color:var(--muted);letter-spacing:0;text-transform:none;margin-left:.5rem;"></span>
+    </div>
+    <div class="box form-inner">
+
+      <!-- Title + Author — hidden in playlist mode -->
+      <div id="singleMeta">
+        <div><label>Titel</label><input type="text" id="mTitle" placeholder="Automatisch aus YouTube"></div>
+        <div style="margin-top:.65rem" class="g-year">
+          <div>
+            <label>Autor</label>
+            <div class="cb-wrap">
+              <input type="text" id="mAuthor" placeholder="optional" autocomplete="off">
+              <span class="cb-indicator" id="ci-mAuthor"></span>
+            </div>
+          </div>
+          <div><label>Jahr</label><input type="number" id="mYear" placeholder="2024" min="1900" max="2099"></div>
+        </div>
+      </div>
+
+      <!-- Shared fields — always visible -->
+      <div class="g3">
+        <div>
+          <label>Genre</label>
+          <div class="cb-wrap">
+            <input type="text" id="mGenre" value="Audiobook" autocomplete="off">
+            <span class="cb-indicator" id="ci-mGenre"></span>
+          </div>
+        </div>
+        <div>
+          <label>Kategorie</label>
+          <div class="cb-wrap">
+            <input type="text" id="mCategory" placeholder="optional" autocomplete="off">
+            <span class="cb-indicator" id="ci-mCategory"></span>
+          </div>
+        </div>
+        <div>
+          <label>Sprecher</label>
+          <div class="cb-wrap">
+            <input type="text" id="mNarrator" placeholder="optional" autocomplete="off">
+            <span class="cb-indicator" id="ci-mNarrator"></span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <label>Serie</label>
+        <div class="cb-wrap">
+          <input type="text" id="mSeries" placeholder="optional" autocomplete="off">
+          <span class="cb-indicator" id="ci-mSeries"></span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ③ Kapitel ───────────────────────────── -->
+  <div class="section">
+    <div class="section-label">Kapitel</div>
+    <div class="box">
+      <div class="ch-tabs">
+        <button class="ch-tab on" id="tabAuto"   onclick="setChMode('auto')">YouTube</button>
+        <button class="ch-tab"    id="tabCustom" onclick="setChMode('custom')">Eigene</button>
+        <button class="ch-tab"    id="tabNone"   onclick="setChMode('none')">Keine</button>
+      </div>
+      <div class="ch-hint" id="chHint">Kapitelmarker werden automatisch aus dem Video übernommen.</div>
+      <div class="ch-body" id="chBody">
+        <textarea id="chText" placeholder="00:00:00 - Einleitung&#10;00:15:00 - Teil 1&#10;01:00:00 - Schluss"></textarea>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:.3rem;">Format: <code style="color:var(--accent)">HH:MM:SS - Titel</code> pro Zeile</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ④ Audiobookshelf ────────────────────── -->
+  <div class="section">
+    <div class="section-label">Audiobookshelf-Integration</div>
+    <div class="box">
+      <div class="abs-status-row">
+        <span class="abs-badge {% if abs_ok %}ok{% else %}off{% endif %}" id="absBadge">
+          {% if abs_ok %}✓ Verbunden{% else %}Nicht verbunden{% endif %}
+        </span>
+        <span class="abs-info" id="absInfo">
+          {% if abs_ok %}Vorschläge aus Bibliothek aktiv{% else %}Für Dropdown-Vorschläge in den Metadaten-Feldern{% endif %}
+        </span>
+        <button class="btn btn-ghost" onclick="toggleAbsPanel()" id="absToggleBtn"
+                style="font-size:.72rem;padding:.38rem .75rem;">
+          {% if abs_ok %}Einstellungen{% else %}Einrichten{% endif %}
+        </button>
+      </div>
+      <div class="abs-panel {% if not abs_ok %}show{% endif %}" id="absPanel">
+        <div class="abs-form">
+          <div>
+            <label>Audiobookshelf URL</label>
+            <input type="text" id="absUrl" placeholder="http://localhost:13378"
+                   value="{{ abs_url or '' }}" autocomplete="off">
+          </div>
+          <div>
+            <label>API Token</label>
+            <input type="password" id="absToken" placeholder="Aus ABS → Einstellungen → Benutzer"
+                   value="{{ abs_token or '' }}" autocomplete="off">
+          </div>
+        </div>
+        <div class="abs-actions">
+          <button class="btn btn-accent" onclick="saveAbsConfig()" style="font-size:.78rem;padding:.48rem 1.1rem;">Verbinden &amp; laden</button>
+          <button class="btn btn-ghost"  onclick="refreshAbsData()" style="font-size:.72rem;padding:.42rem .8rem;">↻ Neu laden</button>
+          <span id="absActionStatus" style="font-family:var(--font-m);font-size:.72rem;color:var(--muted);margin-left:.3rem;"></span>
+        </div>
+        <div class="abs-hint">
+          Den API Token findest du in Audiobookshelf unter <strong>Einstellungen → Benutzer → API Token kopieren</strong>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑤ YouTube-Auth ──────────────────────── -->
+  <div class="section">
+    <div class="section-label">YouTube-Authentifizierung</div>
+    <div class="box">
+      <div class="cookie-status-row">
+        <span class="cookie-badge {% if cookies_ok %}ok{% else %}off{% endif %}" id="cookieBadge">
+          {% if cookies_ok %}✓ Cookies aktiv{% else %}Keine Cookies{% endif %}
+        </span>
+        <span class="cookie-info" id="cookieInfo">
+          {% if cookies_ok %}{{ cookies_file }}{% else %}Für eingeschränkte Videos erforderlich{% endif %}
+        </span>
+        <button class="btn btn-ghost" id="cookieToggleBtn" onclick="toggleCookiePanel()"
+                style="font-size:.72rem;padding:.38rem .75rem;">
+          {% if cookies_ok %}Aktualisieren{% else %}Einrichten{% endif %}
+        </button>
+      </div>
+      <div class="cookie-panel {% if not cookies_ok %}show{% endif %}" id="cookiePanel">
+        <textarea class="cookie-textarea" id="cookieTextarea"
+          placeholder="# Netscape HTTP Cookie File&#10;.youtube.com	TRUE	/	TRUE	1999999999	VISITOR_INFO1_LIVE	…"></textarea>
+        <div class="cookie-actions">
+          <button class="btn btn-accent" onclick="uploadCookies()" style="font-size:.78rem;padding:.48rem 1.1rem;">💾 Speichern</button>
+          <button class="btn btn-ghost"  onclick="clearCookies()"  style="font-size:.72rem;padding:.42rem .8rem;">Entfernen</button>
+          <span id="cookieSaveStatus" style="font-family:var(--font-m);font-size:.72rem;color:var(--muted);margin-left:.25rem;"></span>
+        </div>
+        <div class="cookie-steps">
+          <strong>Cookies exportieren:</strong> Extension „Get cookies.txt LOCALLY" (Firefox/Chrome) →
+          auf <code>youtube.com</code> einloggen → Extension klicken → Inhalt hier einfügen
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑥ Ausgabe-Ordner ────────────────────── -->
+  <div class="section">
+    <div class="section-label">Ausgabe-Ordner</div>
+    <div class="box">
+      <div class="dir-row">
+        <div class="dir-path" id="dirPath">{{ output_dir }}</div>
+        <button class="btn btn-ghost" onclick="toggleBrowser()">📁 Ändern</button>
+      </div>
+      <div class="dir-browser" id="dirBrowser">
+        <div class="dir-crumb" id="dirCrumb"></div>
+        <div class="dir-list"  id="dirList">Lade…</div>
+        <div class="dir-actions">
+          <input type="text" class="dir-new" id="dirNewName" placeholder="Neuer Ordner-Name">
+          <button class="btn btn-ghost"   onclick="createDir()"  style="font-size:.7rem;padding:.34rem .65rem;">+ Erstellen</button>
+          <button class="btn btn-accent"  onclick="confirmDir()" style="font-size:.72rem;padding:.36rem .85rem;">Übernehmen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ⑦ Konvertieren ──────────────────────── -->
+  <div class="section">
+    <div class="box">
+      <div style="padding:.7rem">
+        <button class="btn btn-accent btn-full" id="btnConvert" onclick="startConvert()"
+                {% if not ffmpeg_ok %}disabled{% endif %}>
+          🎧 Konvertieren &amp; speichern
+        </button>
+      </div>
+      <div class="progress-wrap" id="progressWrap">
+        <div class="sep"></div><div style="height:.45rem"></div>
+        <div class="progress-head">
+          <span class="progress-label" id="progLabel">Initialisiere…</span>
+          <span class="progress-pct"   id="progPct">0%</span>
+        </div>
+        <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
+        <div class="log-box" id="logBox"></div>
+      </div>
+    </div>
+    <div class="err-banner" id="errBanner"></div>
+  </div>
+
+  <!-- ⑧ Ergebnis ──────────────────────────── -->
+  <div class="done-section" id="doneSection">
+    <div class="section-label">Gespeichert</div>
+    <div class="box" id="doneList"></div>
+  </div>
+
+</div><!-- /page -->
+
+<script>
+// ─── State ───────────────────────────────────
+let chMode      = 'auto';
+let browserPath = '/';
+let selectedDir = document.getElementById('dirPath').textContent.trim();
+let isPlaylist  = false;
+let plVideos    = [];
+let allSelected = true;
+
+// ─── ABS Data ────────────────────────────────
+const absData = { authors: [], narrators: [], genres: [], series: [], tags: [] };
+let absLoaded = false;
+
+// Combobox field → ABS data key mapping
+const CB_MAP = [
+  ['mAuthor',   'authors'],
+  ['mNarrator', 'narrators'],
+  ['mGenre',    'genres'],
+  ['mSeries',   'series'],
+  ['mCategory', 'tags'],
+];
+
+// ─── Portal dropdown — appended to <body> to avoid overflow clipping ──────────
+let _portalEl = null;
+let _portalInput = null;
+
+function _getPortal() {
+  if (!_portalEl) {
+    _portalEl = document.createElement('div');
+    _portalEl.className = 'cb-portal';
+    _portalEl.style.display = 'none';
+    document.body.appendChild(_portalEl);
+  }
+  return _portalEl;
+}
+
+function _positionPortal(input) {
+  const rect = input.getBoundingClientRect();
+  const p    = _getPortal();
+  p.style.left  = rect.left + 'px';
+  p.style.top   = (rect.bottom + 2) + 'px';
+  p.style.width = rect.width + 'px';
+}
+
+function _closePortal() {
+  const p = _getPortal();
+  p.style.display = 'none';
+  p.innerHTML = '';
+  _portalInput = null;
+}
+
+// Reposition on scroll/resize
+window.addEventListener('scroll',  () => { if (_portalInput) _positionPortal(_portalInput); }, true);
+window.addEventListener('resize',  () => { if (_portalInput) _positionPortal(_portalInput); });
+
+function setupCombobox(inputId, dataKey) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+
+  function renderDrop() {
+    const q = input.value.toLowerCase().trim();
+    const list = (absData[dataKey] || []);
+
+    // Always open portal when focused, even if ABS not loaded yet
+    const p = _getPortal();
+    _portalInput = input;
+    _positionPortal(input);
+
+    if (!absLoaded) {
+      p.innerHTML = `<div class="cb-empty">ABS-Daten werden geladen…</div>`;
+      p.style.display = 'block';
+      return;
+    }
+
+    const items = list.filter(v => !q || v.toLowerCase().includes(q));
+
+    if (!items.length) {
+      p.innerHTML = list.length === 0
+        ? `<div class="cb-empty">Keine Einträge in Audiobookshelf</div>`
+        : `<div class="cb-empty">Keine Treffer für „${esc(q)}"</div>`;
+      p.style.display = 'block';
+      return;
+    }
+
+    p.innerHTML = items.slice(0, 100).map(v =>
+      `<div class="cb-option" tabindex="-1">${esc(v)}</div>`
+    ).join('');
+
+    p.querySelectorAll('.cb-option').forEach(opt => {
+      opt.addEventListener('mousedown', e => {
+        e.preventDefault();
+        input.value = opt.textContent;
+        _closePortal();
+        input.focus();
+      });
+    });
+
+    p.style.display = 'block';
+  }
+
+  input.addEventListener('focus',  renderDrop);
+  input.addEventListener('input',  renderDrop);
+  input.addEventListener('blur',   () => setTimeout(_closePortal, 180));
+
+  input.addEventListener('keydown', e => {
+    const p = _getPortal();
+    if (e.key === 'Escape')    { _closePortal(); }
+    if (e.key === 'ArrowDown') {
+      const first = p.querySelector('.cb-option');
+      if (first) { first.focus(); e.preventDefault(); }
+    }
+  });
+
+  // Keyboard navigation inside portal
+  _getPortal().addEventListener('keydown', e => {
+    const opts = [..._getPortal().querySelectorAll('.cb-option')];
+    const idx  = opts.indexOf(document.activeElement);
+    if (e.key === 'ArrowDown' && idx < opts.length - 1) { opts[idx+1].focus(); e.preventDefault(); }
+    if (e.key === 'ArrowUp')  { idx > 0 ? opts[idx-1].focus() : (input && input.focus()); e.preventDefault(); }
+    if (e.key === 'Enter' && idx >= 0) {
+      if (input) input.value = opts[idx].textContent;
+      _closePortal();
+      if (input) input.focus();
+      e.preventDefault();
+    }
+    if (e.key === 'Escape') { _closePortal(); if (input) input.focus(); }
+  });
+}
+
+async function loadAbsData(force = false) {
+  const statusEl = document.getElementById('absDataStatus');
+  try {
+    const url = '/api/abs-data' + (force ? '?refresh=1' : '');
+    const r   = await fetch(url);
+    const d   = await r.json();
+
+    if (d.unconfigured) {
+      statusEl.textContent = '';
+      statusEl.style.color = 'var(--muted)';
+      return;
+    }
+    if (d.error) {
+      statusEl.textContent = '⚠ ABS nicht erreichbar';
+      statusEl.style.color = 'var(--red)';
+      return;
+    }
+
+    absData.authors   = d.authors   || [];
+    absData.narrators = d.narrators || [];
+    absData.genres    = d.genres    || [];
+    absData.series    = d.series    || [];
+    absData.tags      = d.tags      || [];
+    absLoaded = true;
+
+    const total = absData.authors.length + absData.narrators.length +
+                  absData.genres.length  + absData.series.length + absData.tags.length;
+
+    if (total === 0) {
+      statusEl.textContent = 'ABS verbunden — Bibliothek leer (noch keine Bücher?)';
+      statusEl.style.color = 'var(--muted)';
+    } else {
+      statusEl.textContent =
+        `ABS: ${absData.authors.length} Autoren · ` +
+        `${absData.narrators.length} Sprecher · ` +
+        `${absData.genres.length} Genres · ` +
+        `${absData.series.length} Serien`;
+      statusEl.style.color = 'var(--accent)';
+    }
+
+    // Show ABS indicator badge on each combobox
+    CB_MAP.forEach(([id, key]) => {
+      const ci    = document.getElementById('ci-' + id);
+      const count = (absData[key] || []).length;
+      if (ci) {
+        ci.textContent = count > 0 ? `${count}` : '–';
+        ci.title       = count > 0 ? `${count} Einträge aus ABS` : 'Keine Einträge in ABS';
+      }
+    });
+
+    // If a portal is open right now, refresh it with new data
+    if (_portalInput) {
+      _portalInput.dispatchEvent(new Event('focus'));
+    }
+
+  } catch(e) {
+    statusEl.textContent = `⚠ Fehler: ${e.message}`;
+    statusEl.style.color = 'var(--red)';
+  }
+}
+
+// ─── ABS Config ──────────────────────────────
+function toggleAbsPanel() {
+  document.getElementById('absPanel').classList.toggle('show');
+}
+
+async function saveAbsConfig() {
+  const url   = document.getElementById('absUrl').value.trim();
+  const token = document.getElementById('absToken').value.trim();
+  const status = document.getElementById('absActionStatus');
+  status.textContent = 'Verbinde…';
+  status.style.color = 'var(--muted)';
+
+  const r = await fetch('/api/abs-config', {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({url, token})
+  });
+  const d = await r.json();
+
+  if (d.error) {
+    status.textContent = '✗ ' + d.error;
+    status.style.color = 'var(--red)';
+    return;
+  }
+
+  if (d.active) {
+    status.textContent = `✓ Verbunden  —  ${(d.libraries||[]).join(', ')}`;
+    status.style.color = 'var(--accent)';
+    document.getElementById('absBadge').textContent  = '✓ Verbunden';
+    document.getElementById('absBadge').className    = 'abs-badge ok';
+    document.getElementById('absInfo').textContent   = 'Vorschläge aus Bibliothek aktiv';
+    document.getElementById('absToggleBtn').textContent = 'Einstellungen';
+    document.getElementById('absPanel').classList.remove('show');
+    await loadAbsData(true);
+  } else {
+    status.textContent = 'Konfiguration gespeichert (keine URL/Token)';
+  }
+}
+
+async function refreshAbsData() {
+  const status = document.getElementById('absActionStatus');
+  status.textContent = 'Lade…';
+  await loadAbsData(true);
+  status.textContent = absLoaded ? `✓ ${(absData.authors.length + absData.series.length)} Einträge neu geladen` : '⚠ Fehler';
+  status.style.color = absLoaded ? 'var(--accent)' : 'var(--red)';
+}
+
+// ─── Fetch video info ────────────────────────
+async function fetchInfo() {
+  const url = document.getElementById('urlInput').value.trim();
+  if (!url) return;
+  setFetching(true); hideError();
+  try {
+    const r = await fetch('/api/info', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({url})});
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    d.is_playlist ? showPlaylist(d) : showSingle(d);
+  } catch(e) { showError(e.message); }
+  finally    { setFetching(false); }
+}
+function setFetching(on) {
+  document.getElementById('fetchSpin').style.display = on ? '' : 'none';
+  document.getElementById('fetchTxt').textContent    = on ? '' : 'Prüfen';
+  document.getElementById('btnFetch').disabled       = on;
+}
+
+// ─── Single / Playlist display ───────────────
+function showSingle(d) {
+  isPlaylist = false;
+  document.getElementById('playlistPanel').classList.remove('show');
+  document.getElementById('preview').classList.add('show');
+  document.getElementById('singleMeta').style.display = '';
+  document.getElementById('metaSubLabel').textContent = '';
+  document.getElementById('prevThumb').src = d.thumbnail || '';
+  document.getElementById('prevTitle').innerHTML = `<span class="badge">${d.duration}</span>${esc(d.title)}`;
+  document.getElementById('prevMeta').textContent = d.uploader + (d.upload_date ? ' · ' + fmtDate(d.upload_date) : '');
+  if (!document.getElementById('mTitle').value)  document.getElementById('mTitle').value = d.title;
+  if (!document.getElementById('mYear').value && d.upload_date)
+    document.getElementById('mYear').value = d.upload_date.slice(0,4);
+}
+function showPlaylist(d) {
+  isPlaylist = true;
+  document.getElementById('preview').classList.remove('show');
+  document.getElementById('playlistPanel').classList.add('show');
+  document.getElementById('singleMeta').style.display = 'none';
+  document.getElementById('metaSubLabel').textContent = '— gilt für alle Videos';
+  document.getElementById('plTitle').textContent = d.playlist_title;
+  document.getElementById('plSub').textContent   = `${d.count} Videos${d.playlist_uploader ? ' · ' + d.playlist_uploader : ''}`;
+  plVideos = d.videos.map(v => ({...v, selected: true}));
+  allSelected = true;
+  renderPlaylist();
+}
+function renderPlaylist() {
+  const list = document.getElementById('plList');
+  list.innerHTML = '';
+  plVideos.forEach((v, i) => {
+
+    // ── Row container ──────────────────────────
+    const row = document.createElement('div');
+    row.className = 'pl-row' + (v.selected ? '' : ' deselected');
+    row.dataset.idx = i;
+
+    // ── Col 1: Checkbox ────────────────────────
+    const chk = document.createElement('input');
+    chk.type      = 'checkbox';
+    chk.className = 'pl-check';
+    chk.checked   = v.selected;
+    chk.addEventListener('change', e => toggleRow(i, e.target.checked));
+    row.appendChild(chk);
+
+    // ── Col 2: Thumbnail ───────────────────────
+    const thumb = document.createElement('img');
+    thumb.className = 'pl-thumb';
+    thumb.src       = v.thumbnail || '';
+    thumb.alt       = '';
+    thumb.loading   = 'lazy';
+    thumb.onerror   = function() { this.style.opacity = '.2'; };
+    row.appendChild(thumb);
+
+    // ── Col 3: Content block ───────────────────
+    const content = document.createElement('div');
+    content.className = 'pl-content';
+
+    // Title (full width)
+    const titleInput = document.createElement('input');
+    titleInput.type        = 'text';
+    titleInput.className   = 'pl-input';
+    titleInput.value       = v.title || '';
+    titleInput.placeholder = 'Titel';
+    titleInput.addEventListener('input', e => { plVideos[i].title = e.target.value; });
+    content.appendChild(titleInput);
+
+    // Meta row: Autor + Serie
+    const metaRow = document.createElement('div');
+    metaRow.className = 'pl-row-meta';
+
+    const authorInput = document.createElement('input');
+    authorInput.type         = 'text';
+    authorInput.className    = 'pl-input pl-sub';
+    authorInput.value        = v.author || '';
+    authorInput.placeholder  = 'Autor';
+    authorInput.autocomplete = 'off';
+    authorInput.addEventListener('input', e => { plVideos[i].author = e.target.value; });
+    _attachPlCombobox(authorInput, 'authors');
+    metaRow.appendChild(authorInput);
+
+    const seriesInput = document.createElement('input');
+    seriesInput.type         = 'text';
+    seriesInput.className    = 'pl-input pl-sub';
+    seriesInput.value        = v.series || '';
+    seriesInput.placeholder  = 'Serie (#Nr.)';
+    seriesInput.autocomplete = 'off';
+    seriesInput.addEventListener('input', e => { plVideos[i].series = e.target.value; });
+    _attachPlCombobox(seriesInput, 'series');
+    metaRow.appendChild(seriesInput);
+
+    content.appendChild(metaRow);
+    row.appendChild(content);
+
+    // ── Col 4: Duration ────────────────────────
+    const dur = document.createElement('div');
+    dur.className   = 'pl-dur';
+    dur.textContent = v.duration || '';
+    row.appendChild(dur);
+
+    list.appendChild(row);
+  });
+  updateToggleBtn();
+}
+
+function _attachPlCombobox(input, dataKey) {
+  input.addEventListener('focus', () => _plRenderDrop(input, dataKey));
+  input.addEventListener('input', () => _plRenderDrop(input, dataKey));
+  input.addEventListener('blur',  () => setTimeout(_closePortal, 180));
+  input.addEventListener('keydown', e => {
+    const p = _getPortal();
+    if (e.key === 'Escape')    { _closePortal(); }
+    if (e.key === 'ArrowDown') {
+      const first = p.querySelector('.cb-option');
+      if (first) { first.focus(); e.preventDefault(); }
+    }
+  });
+}
+
+function _plRenderDrop(input, dataKey) {
+  const q     = input.value.toLowerCase().trim();
+  const items = (absData[dataKey] || []).filter(v => !q || v.toLowerCase().includes(q));
+  const p     = _getPortal();
+  _portalInput = input;
+  _positionPortal(input);
+
+  if (!absLoaded) {
+    p.innerHTML = `<div class="cb-empty">ABS-Daten werden geladen…</div>`;
+    p.style.display = 'block';
+    return;
+  }
+  if (!items.length) {
+    const msg = (absData[dataKey] || []).length === 0
+      ? 'Keine Einträge in Audiobookshelf'
+      : `Keine Treffer für „${esc(q)}"`;
+    p.innerHTML = `<div class="cb-empty">${msg}</div>`;
+    p.style.display = 'block';
+    return;
+  }
+  p.innerHTML = items.slice(0, 100).map(v =>
+    `<div class="cb-option" tabindex="-1">${esc(v)}</div>`
+  ).join('');
+  p.querySelectorAll('.cb-option').forEach(opt => {
+    opt.addEventListener('mousedown', e => {
+      e.preventDefault();
+      input.value = opt.textContent;
+      input.dispatchEvent(new Event('input'));
+      _closePortal();
+      input.focus();
+    });
+  });
+  p.style.display = 'block';
+}
+function toggleRow(i, checked) {
+  plVideos[i].selected = checked;
+  document.querySelector(`.pl-row[data-idx="${i}"]`)?.classList.toggle('deselected', !checked);
+  allSelected = plVideos.every(v => v.selected);
+  updateToggleBtn();
+}
+function toggleAll() {
+  allSelected = !allSelected;
+  plVideos.forEach(v => v.selected = allSelected);
+  renderPlaylist();
+}
+function updateToggleBtn() {
+  const n = plVideos.filter(v => v.selected).length;
+  document.getElementById('btnToggleAll').textContent = allSelected ? 'Alle ab' : `Alle an (${n}/${plVideos.length})`;
+}
+
+// ─── Chapter mode ────────────────────────────
+function setChMode(m) {
+  chMode = m;
+  ['Auto','Custom','None'].forEach(x => document.getElementById('tab'+x).classList.toggle('on', x.toLowerCase()===m));
+  const hints = {auto:'Kapitelmarker werden automatisch übernommen.', none:'Keine Kapitel.', custom:''};
+  document.getElementById('chHint').textContent   = hints[m];
+  document.getElementById('chHint').style.display = m === 'custom' ? 'none' : '';
+  document.getElementById('chBody').classList.toggle('show', m === 'custom');
+}
+
+// ─── Directory browser ───────────────────────
+async function toggleBrowser() {
+  const br = document.getElementById('dirBrowser');
+  if (br.classList.toggle('show')) await browseDir(selectedDir || '/');
+}
+async function browseDir(path) {
+  browserPath = path;
+  document.getElementById('dirCrumb').textContent = path;
+  document.getElementById('dirList').innerHTML = '<div style="padding:.5rem .7rem;color:var(--muted);font-size:.78rem">Lade…</div>';
+  const r = await fetch('/api/browse?path=' + encodeURIComponent(path));
+  const d = await r.json();
+  if (d.error) { document.getElementById('dirList').innerHTML = `<div style="padding:.5rem;color:var(--red)">${esc(d.error)}</div>`; return; }
+  browserPath = d.current;
+  document.getElementById('dirCrumb').textContent = d.current;
+  const list = document.getElementById('dirList');
+  list.innerHTML = '';
+  if (!d.entries.length) { list.innerHTML = '<div style="padding:.5rem .7rem;color:var(--muted);font-size:.78rem">Leer</div>'; return; }
+  d.entries.forEach(e => {
+    const el = document.createElement('div');
+    el.className = 'dir-entry';
+    el.innerHTML = `<span>${e.is_dir ? '📁' : '📄'}</span><span style="font-size:.82rem">${esc(e.name)}</span>`;
+    if (e.is_dir) el.onclick = () => browseDir(e.path);
+    list.appendChild(el);
+  });
+}
+async function createDir() {
+  const name = document.getElementById('dirNewName').value.trim();
+  if (!name) return;
+  const np = browserPath.replace(/\/+$/,'') + '/' + name;
+  const r  = await fetch('/api/mkdir', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({path:np})});
+  const d  = await r.json();
+  if (d.error) { showError('Ordner: ' + d.error); return; }
+  document.getElementById('dirNewName').value = '';
+  await browseDir(browserPath);
+}
+async function confirmDir() {
+  const r = await fetch('/api/set-output', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({path:browserPath})});
+  const d = await r.json();
+  if (d.error) { showError('Ordner: ' + d.error); return; }
+  selectedDir = browserPath;
+  document.getElementById('dirPath').textContent = browserPath;
+  document.getElementById('dirBrowser').classList.remove('show');
+}
+
+// ─── Cookie management ───────────────────────
+function toggleCookiePanel() { document.getElementById('cookiePanel').classList.toggle('show'); }
+async function uploadCookies() {
+  const content = document.getElementById('cookieTextarea').value.trim();
+  const status  = document.getElementById('cookieSaveStatus');
+  status.textContent = 'Speichere…';
+  const r = await fetch('/api/upload-cookies', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({content})});
+  const d = await r.json();
+  if (d.error) { status.textContent = ''; showError('Cookies: ' + d.error); return; }
+  const ok = d.active;
+  updateCookieUI(ok, ok ? d.path : '', ok ? `${d.yt_count} YouTube-Einträge` : '');
+  status.textContent = ok ? `✓ ${d.yt_count} Einträge gespeichert` : '✓ Entfernt';
+  status.style.color = ok ? 'var(--accent)' : 'var(--muted)';
+  if (ok) document.getElementById('cookiePanel').classList.remove('show');
+}
+async function clearCookies() {
+  document.getElementById('cookieTextarea').value = '';
+  const r = await fetch('/api/upload-cookies', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({content:''})});
+  const d = await r.json();
+  if (!d.error) updateCookieUI(false, '', 'Für eingeschränkte Videos erforderlich');
+}
+function updateCookieUI(ok, path, info) {
+  document.getElementById('cookieBadge').textContent    = ok ? '✓ Cookies aktiv' : 'Keine Cookies';
+  document.getElementById('cookieBadge').className      = 'cookie-badge ' + (ok ? 'ok' : 'off');
+  document.getElementById('cookieInfo').textContent     = ok ? path : info;
+  document.getElementById('cookieToggleBtn').textContent = ok ? 'Aktualisieren' : 'Einrichten';
+}
+
+// ─── Convert ─────────────────────────────────
+async function startConvert() {
+  hideError();
+  document.getElementById('doneSection').classList.remove('show');
+  document.getElementById('logBox').innerHTML = '';
+  setProgress(0, 'Starte…');
+  document.getElementById('progressWrap').classList.add('show');
+  document.getElementById('btnConvert').disabled = true;
+
+  const payload = {
+    chapters:  chMode==='custom' ? document.getElementById('chText').value.trim() : (chMode==='none' ? '__none__' : ''),
+    narrator:  document.getElementById('mNarrator').value.trim(),
+    year:      document.getElementById('mYear').value.trim(),
+    genre:     document.getElementById('mGenre').value.trim() || 'Audiobook',
+    series:    document.getElementById('mSeries').value.trim(),
+    category:  document.getElementById('mCategory').value.trim(),
+    output_dir: selectedDir,
+  };
+
+  if (isPlaylist) {
+    const selected = plVideos.filter(v => v.selected);
+    if (!selected.length) { showError('Keine Videos ausgewählt.'); document.getElementById('btnConvert').disabled = false; return; }
+    payload.videos = selected.map(v => ({url: v.url, title: v.title, author: v.author || '', series: v.series || ''}));
+  } else {
+    const url = document.getElementById('urlInput').value.trim();
+    if (!url) { showError('Bitte eine URL eingeben.'); document.getElementById('btnConvert').disabled = false; return; }
+    payload.url    = url;
+    payload.title  = document.getElementById('mTitle').value.trim();
+    payload.author = document.getElementById('mAuthor').value.trim();
+  }
+
+  try {
+    const r = await fetch('/api/convert', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payload)});
+    const d = await r.json();
+    if (d.error) throw new Error(d.error);
+    listenSSE(d.job_id);
+  } catch(e) {
+    showError(e.message);
+    document.getElementById('btnConvert').disabled = false;
+  }
+}
+
+// ─── SSE with auto-reconnect ─────────────────
+let activeJobId   = null;
+let activeES      = null;
+let jobFinished   = false;
+
+function listenSSE(jobId) {
+  activeJobId  = jobId;
+  jobFinished  = false;
+  _connectSSE(jobId);
+}
+
+function _connectSSE(jobId) {
+  if (jobFinished || jobId !== activeJobId) return;
+
+  if (activeES) { try { activeES.close(); } catch(_) {} }
+
+  const es = new EventSource(`/api/stream/${jobId}`);
+  activeES = es;
+
+  es.onmessage = e => {
+    const msg = JSON.parse(e.data);
+    if (msg.type === 'ping') return;
+    if (msg.type === 'progress') { setProgress(msg.pct, msg.label); }
+    else if (msg.type === 'stage')  { setProgress(null, msg.text); addLog(msg.text, 'hi'); }
+    else if (msg.type === 'log')    { addLog(msg.text); }
+    else if (msg.type === 'done')   {
+      es.close(); activeES = null; jobFinished = true;
+      setProgress(100, 'Abgeschlossen');
+      document.getElementById('btnConvert').disabled = false;
+      loadDone(jobId);
+    }
+    else if (msg.type === 'error')  {
+      es.close(); activeES = null; jobFinished = true;
+      showError(msg.text); setProgress(null, 'Fehler');
+      document.getElementById('btnConvert').disabled = false;
+    }
+  };
+
+  es.onerror = () => {
+    es.close(); activeES = null;
+    if (!jobFinished && jobId === activeJobId) {
+      // Connection lost — will reconnect when page becomes visible or after delay
+      setProgress(null, 'Verbindung unterbrochen — warte auf Reconnect…');
+      addLog('⚠️ SSE-Verbindung getrennt (Gerät schläft?) — versuche Wiederverbindung…');
+      log.debug && console.debug('SSE onerror — scheduling reconnect in 5s');
+      setTimeout(() => _reconnectOrPoll(jobId), 5000);
+    }
+  };
+}
+
+async function _reconnectOrPoll(jobId) {
+  if (jobFinished || jobId !== activeJobId) return;
+  try {
+    // Check job status first — maybe it finished while we slept
+    const r   = await fetch(`/api/job-status/${jobId}`);
+    const d   = await r.json();
+
+    if (d.gone) {
+      addLog('⚠️ Job nicht mehr auf dem Server vorhanden.');
+      document.getElementById('btnConvert').disabled = false;
+      return;
+    }
+
+    // Replay any log lines we missed (deduplicated by appending only)
+    if (d.log && d.log.length) {
+      addLog('↻ Verbindung wiederhergestellt — letzte Nachrichten:', 'hi');
+      d.log.slice(-10).forEach(m => addLog(m.text, m.type === 'stage' ? 'hi' : ''));
+    }
+
+    setProgress(d.pct, d.label);
+
+    if (d.status === 'done') {
+      jobFinished = true;
+      setProgress(100, 'Abgeschlossen');
+      document.getElementById('btnConvert').disabled = false;
+      // Build file list from status response directly
+      const list = document.getElementById('doneList');
+      if (d.files && d.files.length) {
+        list.innerHTML = '';
+        d.files.forEach(f => {
+          list.innerHTML += `
+            <div class="done-item">
+              <div style="min-width:0;flex:1">
+                <div class="done-name">${esc(f.name)}</div>
+                <div class="done-sub">${f.size_mb} MB · ${esc(selectedDir)}</div>
+              </div>
+              <div class="done-ok">✓ Gespeichert</div>
+            </div>`;
+        });
+        document.getElementById('doneSection').classList.add('show');
+        document.getElementById('doneSection').scrollIntoView({behavior:'smooth', block:'nearest'});
+      }
+      return;
+    }
+
+    if (d.status === 'error') {
+      jobFinished = true;
+      showError('Job fehlgeschlagen (Details siehe Log oben)');
+      document.getElementById('btnConvert').disabled = false;
+      return;
+    }
+
+    // Still running — reconnect SSE
+    addLog('↻ Reconnect zur laufenden Konvertierung…', 'hi');
+    _connectSSE(jobId);
+
+  } catch (err) {
+    // Server not reachable yet — try again in 8s
+    setTimeout(() => _reconnectOrPoll(jobId), 8000);
+  }
+}
+
+// ── Page Visibility API: reconnect when tab/screen wakes up ──────────────────
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible'
+      && activeJobId && !jobFinished
+      && (!activeES || activeES.readyState === EventSource.CLOSED)) {
+    addLog('👁 Seite wieder aktiv — prüfe Job-Status…', 'hi');
+    _reconnectOrPoll(activeJobId);
+  }
+});
+
+function setProgress(pct, label) {
+  if (pct !== null) {
+    document.getElementById('progFill').style.width = pct + '%';
+    document.getElementById('progPct').textContent  = pct + '%';
+  }
+  if (label !== undefined) document.getElementById('progLabel').textContent = label;
+}
+function addLog(text, cls='') {
+  const box  = document.getElementById('logBox');
+  const line = document.createElement('div');
+  line.className = 'log-line ' + cls;
+  line.textContent = text;
+  box.appendChild(line);
+  box.scrollTop = box.scrollHeight;
+}
+async function loadDone(jobId) {
+  const r = await fetch(`/api/files/${jobId}`);
+  const files = await r.json();
+  if (!files.length) return;
+  const list = document.getElementById('doneList');
+  list.innerHTML = '';
+  files.forEach(f => {
+    list.innerHTML += `
+      <div class="done-item">
+        <div style="min-width:0;flex:1">
+          <div class="done-name">${esc(f.name)}</div>
+          <div class="done-sub">${f.size_mb} MB · ${esc(selectedDir)}</div>
+        </div>
+        <div class="done-ok">✓ Gespeichert</div>
+      </div>`;
+  });
+  document.getElementById('doneSection').classList.add('show');
+  document.getElementById('doneSection').scrollIntoView({behavior:'smooth', block:'nearest'});
+}
+
+// ─── Helpers ─────────────────────────────────
+function showError(msg) { const b = document.getElementById('errBanner'); b.textContent = msg; b.classList.add('show'); }
+function hideError()    { document.getElementById('errBanner').classList.remove('show'); }
+function fmtDate(s)     { return s && s.length===8 ? `${s.slice(0,4)}-${s.slice(4,6)}-${s.slice(6,8)}` : s; }
+function esc(s)         { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+
+// ─── Init ─────────────────────────────────────
+CB_MAP.forEach(([id, key]) => setupCombobox(id, key));
+loadAbsData();
+document.getElementById('urlInput').addEventListener('keydown', e => { if (e.key==='Enter') fetchInfo(); });
+</script>
+</body>
+</html>
