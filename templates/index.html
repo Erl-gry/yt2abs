@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -313,10 +313,10 @@ label {
     <div class="section-label">URL</div>
     <div class="box">
       <div class="url-row">
-        <input type="url" id="urlInput" placeholder="https://www.youtube.com/watch?v=… oder playlist?list=…" autocomplete="off" spellcheck="false">
+        <input type="url" id="urlInput" placeholder="https://www.youtube.com/watch?v=… or playlist?list=…" autocomplete="off" spellcheck="false">
         <button class="btn btn-ghost" id="btnFetch" onclick="fetchInfo()">
           <span id="fetchSpin" style="display:none" class="spin"></span>
-          <span id="fetchTxt">Prüfen</span>
+          <span id="fetchTxt">Check</span>
         </button>
       </div>
       <div class="preview" id="preview">
@@ -333,13 +333,13 @@ label {
             <div class="playlist-sub" id="plSub"></div>
           </div>
           <div style="display:flex;align-items:center;gap:.5rem;flex-shrink:0">
-            <button class="btn btn-ghost" onclick="toggleAll()" id="btnToggleAll" style="font-size:.7rem;padding:.38rem .7rem;">Alle ab</button>
+            <button class="btn btn-ghost" onclick="toggleAll()" id="btnToggleAll" style="font-size:.7rem;padding:.38rem .7rem;">Check all</button>
           </div>
         </div>
         <div class="pl-col-head">
           <span></span><span>Cover</span>
-          <span>Titel / Autor / Serie</span>
-          <span style="text-align:right">Länge</span>
+          <span>Title / Author / Series</span>
+          <span style="text-align:right">Length</span>
         </div>
         <div class="pl-list" id="plList"></div>
       </div>
@@ -348,7 +348,7 @@ label {
 
   <!-- ② Metadaten ─────────────────────────── -->
   <div class="section">
-    <div class="section-label">Metadaten
+    <div class="section-label">Metadata
       <span id="metaSubLabel" style="font-size:.62rem;color:var(--muted);letter-spacing:0;text-transform:none;margin-left:.3rem;"></span>
       <span id="absDataStatus" style="font-size:.62rem;color:var(--muted);letter-spacing:0;text-transform:none;margin-left:.5rem;"></span>
     </div>
@@ -356,16 +356,16 @@ label {
 
       <!-- Title + Author — hidden in playlist mode -->
       <div id="singleMeta">
-        <div><label>Titel</label><input type="text" id="mTitle" placeholder="Automatisch aus YouTube"></div>
+        <div><label>Title</label><input type="text" id="mTitle" placeholder="Automatically from YouTube"></div>
         <div style="margin-top:.65rem" class="g-year">
           <div>
-            <label>Autor</label>
+            <label>Author</label>
             <div class="cb-wrap">
               <input type="text" id="mAuthor" placeholder="optional" autocomplete="off">
               <span class="cb-indicator" id="ci-mAuthor"></span>
             </div>
           </div>
-          <div><label>Jahr</label><input type="number" id="mYear" placeholder="2024" min="1900" max="2099"></div>
+          <div><label>Year</label><input type="number" id="mYear" placeholder="2024" min="1980" max="2099"></div>
         </div>
       </div>
 
@@ -379,14 +379,14 @@ label {
           </div>
         </div>
         <div>
-          <label>Kategorie</label>
+          <label>Category</label>
           <div class="cb-wrap">
             <input type="text" id="mCategory" placeholder="optional" autocomplete="off">
             <span class="cb-indicator" id="ci-mCategory"></span>
           </div>
         </div>
         <div>
-          <label>Sprecher</label>
+          <label>Speaker</label>
           <div class="cb-wrap">
             <input type="text" id="mNarrator" placeholder="optional" autocomplete="off">
             <span class="cb-indicator" id="ci-mNarrator"></span>
@@ -395,7 +395,7 @@ label {
       </div>
 
       <div>
-        <label>Serie</label>
+        <label>Series</label>
         <div class="cb-wrap">
           <input type="text" id="mSeries" placeholder="optional" autocomplete="off">
           <span class="cb-indicator" id="ci-mSeries"></span>
@@ -405,19 +405,19 @@ label {
     </div>
   </div>
 
-  <!-- ③ Kapitel ───────────────────────────── -->
+  <!-- ③ Chapter ───────────────────────────── -->
   <div class="section">
-    <div class="section-label">Kapitel</div>
+    <div class="section-label">Chapter</div>
     <div class="box">
       <div class="ch-tabs">
         <button class="ch-tab on" id="tabAuto"   onclick="setChMode('auto')">YouTube</button>
-        <button class="ch-tab"    id="tabCustom" onclick="setChMode('custom')">Eigene</button>
-        <button class="ch-tab"    id="tabNone"   onclick="setChMode('none')">Keine</button>
+        <button class="ch-tab"    id="tabCustom" onclick="setChMode('custom')">Own</button>
+        <button class="ch-tab"    id="tabNone"   onclick="setChMode('none')">None</button>
       </div>
-      <div class="ch-hint" id="chHint">Kapitelmarker werden automatisch aus dem Video übernommen.</div>
+      <div class="ch-hint" id="chHint">Chapter markers are automatically taken from the video.</div>
       <div class="ch-body" id="chBody">
-        <textarea id="chText" placeholder="00:00:00 - Einleitung&#10;00:15:00 - Teil 1&#10;01:00:00 - Schluss"></textarea>
-        <div style="font-size:.72rem;color:var(--muted);margin-top:.3rem;">Format: <code style="color:var(--accent)">HH:MM:SS - Titel</code> pro Zeile</div>
+        <textarea id="chText" placeholder="00:00:00 - Introduction&#10;00:15:00 - Part 1&#10;01:00:00 - End"></textarea>
+        <div style="font-size:.72rem;color:var(--muted);margin-top:.3rem;">Format: <code style="color:var(--accent)">HH:MM:SS - Title</code> per line</div>
       </div>
     </div>
   </div>
@@ -428,14 +428,14 @@ label {
     <div class="box">
       <div class="abs-status-row">
         <span class="abs-badge {% if abs_ok %}ok{% else %}off{% endif %}" id="absBadge">
-          {% if abs_ok %}✓ Verbunden{% else %}Nicht verbunden{% endif %}
+          {% if abs_ok %}✓ Connected{% else %}Not connected{% endif %}
         </span>
         <span class="abs-info" id="absInfo">
-          {% if abs_ok %}Vorschläge aus Bibliothek aktiv{% else %}Für Dropdown-Vorschläge in den Metadaten-Feldern{% endif %}
+          {% if abs_ok %}Suggestions active from library{% else %}For dropdown suggestions in the metadata fields{% endif %}
         </span>
         <button class="btn btn-ghost" onclick="toggleAbsPanel()" id="absToggleBtn"
                 style="font-size:.72rem;padding:.38rem .75rem;">
-          {% if abs_ok %}Einstellungen{% else %}Einrichten{% endif %}
+          {% if abs_ok %}Settings{% else %}Set up{% endif %}
         </button>
       </div>
       <div class="abs-panel {% if not abs_ok %}show{% endif %}" id="absPanel">
@@ -447,17 +447,17 @@ label {
           </div>
           <div>
             <label>API Token</label>
-            <input type="password" id="absToken" placeholder="Aus ABS → Einstellungen → Benutzer"
+            <input type="password" id="absToken" placeholder="From ABS → Settings → User"
                    value="{{ abs_token or '' }}" autocomplete="off">
           </div>
         </div>
         <div class="abs-actions">
-          <button class="btn btn-accent" onclick="saveAbsConfig()" style="font-size:.78rem;padding:.48rem 1.1rem;">Verbinden &amp; laden</button>
-          <button class="btn btn-ghost"  onclick="refreshAbsData()" style="font-size:.72rem;padding:.42rem .8rem;">↻ Neu laden</button>
+          <button class="btn btn-accent" onclick="saveAbsConfig()" style="font-size:.78rem;padding:.48rem 1.1rem;">Connect &amp; load</button>
+          <button class="btn btn-ghost"  onclick="refreshAbsData()" style="font-size:.72rem;padding:.42rem .8rem;">↻ Reload</button>
           <span id="absActionStatus" style="font-family:var(--font-m);font-size:.72rem;color:var(--muted);margin-left:.3rem;"></span>
         </div>
         <div class="abs-hint">
-          Den API Token findest du in Audiobookshelf unter <strong>Einstellungen → Benutzer → API Token kopieren</strong>
+          You can find the API token in Audiobookshelf under <strong>Settings → Users → Copy API Token</strong>
         </div>
       </div>
     </div>
@@ -465,69 +465,69 @@ label {
 
   <!-- ⑤ YouTube-Auth ──────────────────────── -->
   <div class="section">
-    <div class="section-label">YouTube-Authentifizierung</div>
+    <div class="section-label">YouTube-Auth</div>
     <div class="box">
       <div class="cookie-status-row">
         <span class="cookie-badge {% if cookies_ok %}ok{% else %}off{% endif %}" id="cookieBadge">
-          {% if cookies_ok %}✓ Cookies aktiv{% else %}Keine Cookies{% endif %}
+          {% if cookies_ok %}✓ Cookies active{% else %}No Cookies{% endif %}
         </span>
         <span class="cookie-info" id="cookieInfo">
-          {% if cookies_ok %}{{ cookies_file }}{% else %}Für eingeschränkte Videos erforderlich{% endif %}
+          {% if cookies_ok %}{{ cookies_file }}{% else %}Required for restricted videos{% endif %}
         </span>
         <button class="btn btn-ghost" id="cookieToggleBtn" onclick="toggleCookiePanel()"
                 style="font-size:.72rem;padding:.38rem .75rem;">
-          {% if cookies_ok %}Aktualisieren{% else %}Einrichten{% endif %}
+          {% if cookies_ok %}Update{% else %}Set up{% endif %}
         </button>
       </div>
       <div class="cookie-panel {% if not cookies_ok %}show{% endif %}" id="cookiePanel">
         <textarea class="cookie-textarea" id="cookieTextarea"
           placeholder="# Netscape HTTP Cookie File&#10;.youtube.com	TRUE	/	TRUE	1999999999	VISITOR_INFO1_LIVE	…"></textarea>
         <div class="cookie-actions">
-          <button class="btn btn-accent" onclick="uploadCookies()" style="font-size:.78rem;padding:.48rem 1.1rem;">💾 Speichern</button>
-          <button class="btn btn-ghost"  onclick="clearCookies()"  style="font-size:.72rem;padding:.42rem .8rem;">Entfernen</button>
+          <button class="btn btn-accent" onclick="uploadCookies()" style="font-size:.78rem;padding:.48rem 1.1rem;">💾 Save</button>
+          <button class="btn btn-ghost"  onclick="clearCookies()"  style="font-size:.72rem;padding:.42rem .8rem;">Remove</button>
           <span id="cookieSaveStatus" style="font-family:var(--font-m);font-size:.72rem;color:var(--muted);margin-left:.25rem;"></span>
         </div>
         <div class="cookie-steps">
-          <strong>Cookies exportieren:</strong> Extension „Get cookies.txt LOCALLY" (Firefox/Chrome) →
-          auf <code>youtube.com</code> einloggen → Extension klicken → Inhalt hier einfügen
+          <strong>Export cookies:</strong> Extension „Get cookies.txt LOCALLY" (Firefox/Chrome) →
+          log in on <code>youtube.com</code> → click extension → paste content here
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ⑥ Ausgabe-Ordner ────────────────────── -->
+  <!-- ⑥ Output Folder ────────────────────── -->
   <div class="section">
-    <div class="section-label">Ausgabe-Ordner</div>
+    <div class="section-label">Output folder</div>
     <div class="box">
       <div class="dir-row">
         <div class="dir-path" id="dirPath">{{ output_dir }}</div>
-        <button class="btn btn-ghost" onclick="toggleBrowser()">📁 Ändern</button>
+        <button class="btn btn-ghost" onclick="toggleBrowser()">📁 Change</button>
       </div>
       <div class="dir-browser" id="dirBrowser">
         <div class="dir-crumb" id="dirCrumb"></div>
-        <div class="dir-list"  id="dirList">Lade…</div>
+        <div class="dir-list"  id="dirList">Loading…</div>
         <div class="dir-actions">
-          <input type="text" class="dir-new" id="dirNewName" placeholder="Neuer Ordner-Name">
-          <button class="btn btn-ghost"   onclick="createDir()"  style="font-size:.7rem;padding:.34rem .65rem;">+ Erstellen</button>
-          <button class="btn btn-accent"  onclick="confirmDir()" style="font-size:.72rem;padding:.36rem .85rem;">Übernehmen</button>
+          <input type="text" class="dir-new" id="dirNewName" placeholder="New Folder Name">
+          <button class="btn btn-ghost"   onclick="createDir()"  style="font-size:.7rem;padding:.34rem .65rem;">+ Create</button>
+          <button class="btn btn-accent"  onclick="confirmDir()" style="font-size:.72rem;padding:.36rem .85rem;">OK</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- ⑦ Konvertieren ──────────────────────── -->
+  <!-- ⑦ Convert ──────────────────────── -->
   <div class="section">
     <div class="box">
       <div style="padding:.7rem">
         <button class="btn btn-accent btn-full" id="btnConvert" onclick="startConvert()"
                 {% if not ffmpeg_ok %}disabled{% endif %}>
-          🎧 Konvertieren &amp; speichern
+          🎧 Convert &amp; Save
         </button>
       </div>
       <div class="progress-wrap" id="progressWrap">
         <div class="sep"></div><div style="height:.45rem"></div>
         <div class="progress-head">
-          <span class="progress-label" id="progLabel">Initialisiere…</span>
+          <span class="progress-label" id="progLabel">Initializing…</span>
           <span class="progress-pct"   id="progPct">0%</span>
         </div>
         <div class="progress-track"><div class="progress-fill" id="progFill"></div></div>
@@ -537,9 +537,9 @@ label {
     <div class="err-banner" id="errBanner"></div>
   </div>
 
-  <!-- ⑧ Ergebnis ──────────────────────────── -->
+  <!-- ⑧ Result ──────────────────────────── -->
   <div class="done-section" id="doneSection">
-    <div class="section-label">Gespeichert</div>
+    <div class="section-label">Saved</div>
     <div class="box" id="doneList"></div>
   </div>
 
@@ -614,7 +614,7 @@ function setupCombobox(inputId, dataKey) {
     _positionPortal(input);
 
     if (!absLoaded) {
-      p.innerHTML = `<div class="cb-empty">ABS-Daten werden geladen…</div>`;
+      p.innerHTML = `<div class="cb-empty">ABS data is loading…</div>`;
       p.style.display = 'block';
       return;
     }
@@ -623,8 +623,8 @@ function setupCombobox(inputId, dataKey) {
 
     if (!items.length) {
       p.innerHTML = list.length === 0
-        ? `<div class="cb-empty">Keine Einträge in Audiobookshelf</div>`
-        : `<div class="cb-empty">Keine Treffer für „${esc(q)}"</div>`;
+        ? `<div class="cb-empty">No entries in Audiobookshelf</div>`
+        : `<div class="cb-empty">No results for „${esc(q)}"</div>`;
       p.style.display = 'block';
       return;
     }
@@ -687,7 +687,7 @@ async function loadAbsData(force = false) {
       return;
     }
     if (d.error) {
-      statusEl.textContent = '⚠ ABS nicht erreichbar';
+      statusEl.textContent = '⚠ ABS not reachable';
       statusEl.style.color = 'var(--red)';
       return;
     }
@@ -703,14 +703,14 @@ async function loadAbsData(force = false) {
                   absData.genres.length  + absData.series.length + absData.tags.length;
 
     if (total === 0) {
-      statusEl.textContent = 'ABS verbunden — Bibliothek leer (noch keine Bücher?)';
+      statusEl.textContent = 'ABS connected — Library empty (no content yet?)';
       statusEl.style.color = 'var(--muted)';
     } else {
       statusEl.textContent =
-        `ABS: ${absData.authors.length} Autoren · ` +
-        `${absData.narrators.length} Sprecher · ` +
+        `ABS: ${absData.authors.length} Authors · ` +
+        `${absData.narrators.length} Speaker · ` +
         `${absData.genres.length} Genres · ` +
-        `${absData.series.length} Serien`;
+        `${absData.series.length} Series`;
       statusEl.style.color = 'var(--accent)';
     }
 
@@ -720,7 +720,7 @@ async function loadAbsData(force = false) {
       const count = (absData[key] || []).length;
       if (ci) {
         ci.textContent = count > 0 ? `${count}` : '–';
-        ci.title       = count > 0 ? `${count} Einträge aus ABS` : 'Keine Einträge in ABS';
+        ci.title       = count > 0 ? `${count} Entries from ABS` : 'No entries in ABS';
       }
     });
 
@@ -730,7 +730,7 @@ async function loadAbsData(force = false) {
     }
 
   } catch(e) {
-    statusEl.textContent = `⚠ Fehler: ${e.message}`;
+    statusEl.textContent = `⚠ Error: ${e.message}`;
     statusEl.style.color = 'var(--red)';
   }
 }
@@ -744,7 +744,7 @@ async function saveAbsConfig() {
   const url   = document.getElementById('absUrl').value.trim();
   const token = document.getElementById('absToken').value.trim();
   const status = document.getElementById('absActionStatus');
-  status.textContent = 'Verbinde…';
+  status.textContent = 'Connect…';
   status.style.color = 'var(--muted)';
 
   const r = await fetch('/api/abs-config', {
@@ -760,24 +760,24 @@ async function saveAbsConfig() {
   }
 
   if (d.active) {
-    status.textContent = `✓ Verbunden  —  ${(d.libraries||[]).join(', ')}`;
+    status.textContent = `✓ Connected  —  ${(d.libraries||[]).join(', ')}`;
     status.style.color = 'var(--accent)';
-    document.getElementById('absBadge').textContent  = '✓ Verbunden';
+    document.getElementById('absBadge').textContent  = '✓ Connected';
     document.getElementById('absBadge').className    = 'abs-badge ok';
-    document.getElementById('absInfo').textContent   = 'Vorschläge aus Bibliothek aktiv';
-    document.getElementById('absToggleBtn').textContent = 'Einstellungen';
+    document.getElementById('absInfo').textContent   = 'Suggestions active from library';
+    document.getElementById('absToggleBtn').textContent = 'Settings';
     document.getElementById('absPanel').classList.remove('show');
     await loadAbsData(true);
   } else {
-    status.textContent = 'Konfiguration gespeichert (keine URL/Token)';
+    status.textContent = 'Configuration saved (no URL/token)';
   }
 }
 
 async function refreshAbsData() {
   const status = document.getElementById('absActionStatus');
-  status.textContent = 'Lade…';
+  status.textContent = 'Loading…';
   await loadAbsData(true);
-  status.textContent = absLoaded ? `✓ ${(absData.authors.length + absData.series.length)} Einträge neu geladen` : '⚠ Fehler';
+  status.textContent = absLoaded ? `✓ ${(absData.authors.length + absData.series.length)} Entries reloaded` : '⚠ Error';
   status.style.color = absLoaded ? 'var(--accent)' : 'var(--red)';
 }
 
@@ -796,7 +796,7 @@ async function fetchInfo() {
 }
 function setFetching(on) {
   document.getElementById('fetchSpin').style.display = on ? '' : 'none';
-  document.getElementById('fetchTxt').textContent    = on ? '' : 'Prüfen';
+  document.getElementById('fetchTxt').textContent    = on ? '' : 'Check';
   document.getElementById('btnFetch').disabled       = on;
 }
 
@@ -819,7 +819,7 @@ function showPlaylist(d) {
   document.getElementById('preview').classList.remove('show');
   document.getElementById('playlistPanel').classList.add('show');
   document.getElementById('singleMeta').style.display = 'none';
-  document.getElementById('metaSubLabel').textContent = '— gilt für alle Videos';
+  document.getElementById('metaSubLabel').textContent = '— applies to all videos';
   document.getElementById('plTitle').textContent = d.playlist_title;
   document.getElementById('plSub').textContent   = `${d.count} Videos${d.playlist_uploader ? ' · ' + d.playlist_uploader : ''}`;
   plVideos = d.videos.map(v => ({...v, selected: true}));
@@ -862,7 +862,7 @@ function renderPlaylist() {
     titleInput.type        = 'text';
     titleInput.className   = 'pl-input';
     titleInput.value       = v.title || '';
-    titleInput.placeholder = 'Titel';
+    titleInput.placeholder = 'Title';
     titleInput.addEventListener('input', e => { plVideos[i].title = e.target.value; });
     content.appendChild(titleInput);
 
@@ -874,7 +874,7 @@ function renderPlaylist() {
     authorInput.type         = 'text';
     authorInput.className    = 'pl-input pl-sub';
     authorInput.value        = v.author || '';
-    authorInput.placeholder  = 'Autor';
+    authorInput.placeholder  = 'Author';
     authorInput.autocomplete = 'off';
     authorInput.addEventListener('input', e => { plVideos[i].author = e.target.value; });
     _attachPlCombobox(authorInput, 'authors');
@@ -884,7 +884,7 @@ function renderPlaylist() {
     seriesInput.type         = 'text';
     seriesInput.className    = 'pl-input pl-sub';
     seriesInput.value        = v.series || '';
-    seriesInput.placeholder  = 'Serie (#Nr.)';
+    seriesInput.placeholder  = 'Series (#No.)';
     seriesInput.autocomplete = 'off';
     seriesInput.addEventListener('input', e => { plVideos[i].series = e.target.value; });
     _attachPlCombobox(seriesInput, 'series');
@@ -926,14 +926,14 @@ function _plRenderDrop(input, dataKey) {
   _positionPortal(input);
 
   if (!absLoaded) {
-    p.innerHTML = `<div class="cb-empty">ABS-Daten werden geladen…</div>`;
+    p.innerHTML = `<div class="cb-empty">ABS data is loading…</div>`;
     p.style.display = 'block';
     return;
   }
   if (!items.length) {
     const msg = (absData[dataKey] || []).length === 0
-      ? 'Keine Einträge in Audiobookshelf'
-      : `Keine Treffer für „${esc(q)}"`;
+      ? 'No entries in Audiobookshelf'
+      : `No results for „${esc(q)}"`;
     p.innerHTML = `<div class="cb-empty">${msg}</div>`;
     p.style.display = 'block';
     return;
@@ -965,14 +965,14 @@ function toggleAll() {
 }
 function updateToggleBtn() {
   const n = plVideos.filter(v => v.selected).length;
-  document.getElementById('btnToggleAll').textContent = allSelected ? 'Alle ab' : `Alle an (${n}/${plVideos.length})`;
+  document.getElementById('btnToggleAll').textContent = allSelected ? 'All off' : `All on (${n}/${plVideos.length})`;
 }
 
 // ─── Chapter mode ────────────────────────────
 function setChMode(m) {
   chMode = m;
   ['Auto','Custom','None'].forEach(x => document.getElementById('tab'+x).classList.toggle('on', x.toLowerCase()===m));
-  const hints = {auto:'Kapitelmarker werden automatisch übernommen.', none:'Keine Kapitel.', custom:''};
+  const hints = {auto:'Chapter markers are automatically adopted.', none:'No chapters.', custom:''};
   document.getElementById('chHint').textContent   = hints[m];
   document.getElementById('chHint').style.display = m === 'custom' ? 'none' : '';
   document.getElementById('chBody').classList.toggle('show', m === 'custom');
@@ -1033,7 +1033,7 @@ async function uploadCookies() {
   if (d.error) { status.textContent = ''; showError('Cookies: ' + d.error); return; }
   const ok = d.active;
   updateCookieUI(ok, ok ? d.path : '', ok ? `${d.yt_count} YouTube-Einträge` : '');
-  status.textContent = ok ? `✓ ${d.yt_count} Einträge gespeichert` : '✓ Entfernt';
+  status.textContent = ok ? `✓ ${d.yt_count} Entries saved` : '✓ Removed';
   status.style.color = ok ? 'var(--accent)' : 'var(--muted)';
   if (ok) document.getElementById('cookiePanel').classList.remove('show');
 }
@@ -1041,13 +1041,13 @@ async function clearCookies() {
   document.getElementById('cookieTextarea').value = '';
   const r = await fetch('/api/upload-cookies', {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({content:''})});
   const d = await r.json();
-  if (!d.error) updateCookieUI(false, '', 'Für eingeschränkte Videos erforderlich');
+  if (!d.error) updateCookieUI(false, '', 'Required for restricted videos');
 }
 function updateCookieUI(ok, path, info) {
-  document.getElementById('cookieBadge').textContent    = ok ? '✓ Cookies aktiv' : 'Keine Cookies';
+  document.getElementById('cookieBadge').textContent    = ok ? '✓ Cookies active' : 'No Cookies';
   document.getElementById('cookieBadge').className      = 'cookie-badge ' + (ok ? 'ok' : 'off');
   document.getElementById('cookieInfo').textContent     = ok ? path : info;
-  document.getElementById('cookieToggleBtn').textContent = ok ? 'Aktualisieren' : 'Einrichten';
+  document.getElementById('cookieToggleBtn').textContent = ok ? 'Update' : 'Set up';
 }
 
 // ─── Convert ─────────────────────────────────
@@ -1071,7 +1071,7 @@ async function startConvert() {
 
   if (isPlaylist) {
     const selected = plVideos.filter(v => v.selected);
-    if (!selected.length) { showError('Keine Videos ausgewählt.'); document.getElementById('btnConvert').disabled = false; return; }
+    if (!selected.length) { showError('No videos selected.'); document.getElementById('btnConvert').disabled = false; return; }
     payload.videos = selected.map(v => ({url: v.url, title: v.title, author: v.author || '', series: v.series || ''}));
   } else {
     const url = document.getElementById('urlInput').value.trim();
@@ -1119,13 +1119,13 @@ function _connectSSE(jobId) {
     else if (msg.type === 'log')    { addLog(msg.text); }
     else if (msg.type === 'done')   {
       es.close(); activeES = null; jobFinished = true;
-      setProgress(100, 'Abgeschlossen');
+      setProgress(100, 'Completed');
       document.getElementById('btnConvert').disabled = false;
       loadDone(jobId);
     }
     else if (msg.type === 'error')  {
       es.close(); activeES = null; jobFinished = true;
-      showError(msg.text); setProgress(null, 'Fehler');
+      showError(msg.text); setProgress(null, 'Error');
       document.getElementById('btnConvert').disabled = false;
     }
   };
@@ -1134,8 +1134,8 @@ function _connectSSE(jobId) {
     es.close(); activeES = null;
     if (!jobFinished && jobId === activeJobId) {
       // Connection lost — will reconnect when page becomes visible or after delay
-      setProgress(null, 'Verbindung unterbrochen — warte auf Reconnect…');
-      addLog('⚠️ SSE-Verbindung getrennt (Gerät schläft?) — versuche Wiederverbindung…');
+      setProgress(null, 'Connection interrupted — waiting to reconnect…');
+      addLog('⚠️ SSE connection disconnected (device sleeping?) — trying to reconnect…');
       log.debug && console.debug('SSE onerror — scheduling reconnect in 5s');
       setTimeout(() => _reconnectOrPoll(jobId), 5000);
     }
@@ -1150,14 +1150,14 @@ async function _reconnectOrPoll(jobId) {
     const d   = await r.json();
 
     if (d.gone) {
-      addLog('⚠️ Job nicht mehr auf dem Server vorhanden.');
+      addLog('⚠️ Job no longer available on the server.');
       document.getElementById('btnConvert').disabled = false;
       return;
     }
 
     // Replay any log lines we missed (deduplicated by appending only)
     if (d.log && d.log.length) {
-      addLog('↻ Verbindung wiederhergestellt — letzte Nachrichten:', 'hi');
+      addLog('↻ Connection restored — last messages:', 'hi');
       d.log.slice(-10).forEach(m => addLog(m.text, m.type === 'stage' ? 'hi' : ''));
     }
 
@@ -1165,7 +1165,7 @@ async function _reconnectOrPoll(jobId) {
 
     if (d.status === 'done') {
       jobFinished = true;
-      setProgress(100, 'Abgeschlossen');
+      setProgress(100, 'Completed');
       document.getElementById('btnConvert').disabled = false;
       // Build file list from status response directly
       const list = document.getElementById('doneList');
@@ -1178,7 +1178,7 @@ async function _reconnectOrPoll(jobId) {
                 <div class="done-name">${esc(f.name)}</div>
                 <div class="done-sub">${f.size_mb} MB · ${esc(selectedDir)}</div>
               </div>
-              <div class="done-ok">✓ Gespeichert</div>
+              <div class="done-ok">✓ Saved</div>
             </div>`;
         });
         document.getElementById('doneSection').classList.add('show');
@@ -1189,13 +1189,13 @@ async function _reconnectOrPoll(jobId) {
 
     if (d.status === 'error') {
       jobFinished = true;
-      showError('Job fehlgeschlagen (Details siehe Log oben)');
+      showError('Job failed (see log above for details)');
       document.getElementById('btnConvert').disabled = false;
       return;
     }
 
     // Still running — reconnect SSE
-    addLog('↻ Reconnect zur laufenden Konvertierung…', 'hi');
+    addLog('↻ Reconnect to the ongoing conversion…', 'hi');
     _connectSSE(jobId);
 
   } catch (err) {
@@ -1209,7 +1209,7 @@ document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible'
       && activeJobId && !jobFinished
       && (!activeES || activeES.readyState === EventSource.CLOSED)) {
-    addLog('👁 Seite wieder aktiv — prüfe Job-Status…', 'hi');
+    addLog('👁 Page active again — checking job status…', 'hi');
     _reconnectOrPoll(activeJobId);
   }
 });
@@ -1242,7 +1242,7 @@ async function loadDone(jobId) {
           <div class="done-name">${esc(f.name)}</div>
           <div class="done-sub">${f.size_mb} MB · ${esc(selectedDir)}</div>
         </div>
-        <div class="done-ok">✓ Gespeichert</div>
+        <div class="done-ok">✓ Saved</div>
       </div>`;
   });
   document.getElementById('doneSection').classList.add('show');

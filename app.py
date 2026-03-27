@@ -407,18 +407,18 @@ def process_single_video(video_url, idx, total, metadata, chapters_text, tmp, pu
                 for i, (t, title) in enumerate(sc):
                     end_sec = hms_s(sc[i+1][0]) if i < len(sc)-1 else duration
                     w.writerow([t, s_hms(end_sec), title])
-            push('log', f'{label}✏️  {len(parsed)} benutzerdefinierte Kapitel')
+            push('log', f'{label}✏️  {len(parsed)} custom chapters')
 
     # ── Download ──────────────────────────────
-    push('log', f'{label}⬇️  Lade Audio herunter...')
+    push('log', f'{label}⬇️  Download audio...')
     files_before = set(f for f in folder.glob('*') if f.is_file())
     audio_file   = None
 
     ck = get_cookies_opt()
     if ck:
-        push('log', f'{label}🍪 Cookies aktiv: {ck["cookiefile"]}')
+        push('log', f'{label}🍪 Cookies active: {ck["cookiefile"]}')
     else:
-        push('log', f'{label}⚠️  Keine Cookies konfiguriert (bei Bot-Fehler: Cookies einrichten)')
+        push('log', f'{label}⚠️  No cookies configured (in case of bot error: set up cookies)')
 
     # Base options shared by all attempts
     base_dl_opts = {
@@ -474,18 +474,18 @@ def process_single_video(video_url, idx, total, metadata, chapters_text, tmp, pu
             push('log', f'{label}✅ Download [{fmt_label}]: {audio_file.name}')
             break
         else:
-            push('log', f'   ⚠️ [{fmt_label}] kein Fehler, aber keine Datei erstellt')
+            push('log', f'   ⚠️ [{fmt_label}] no error, but no file created')
 
     if not audio_file:
-        hint = '' if ck else ' → Cookies einrichten (Bereich "YouTube-Authentifizierung")'
+        hint = '' if ck else ' → Set up cookies (“YouTube Auth” section)'
         # Suggest yt-dlp update as likely fix
         raise RuntimeError(
-            f'{label}Download fehlgeschlagen (alle Formate versucht).{hint}\n'
-            f'Tipp: yt-dlp aktualisieren →  pip install --upgrade yt-dlp'
+            f'{label}Download failed (tried all formats).{hint}\n'
+            f'Tip: update yt-dlp →  pip install --upgrade yt-dlp'
         )
 
     # ── Encode ────────────────────────────────
-    push('log', f'{label}⚙️  Kodiere Audio...')
+    push('log', f'{label}⚙️  Encode audio...')
     source_kbps  = get_media_bitrate(audio_file)
     duration_sec = get_media_duration_sec(audio_file) or duration
     target_br    = pick_bitrate(source_kbps)
@@ -497,15 +497,15 @@ def process_single_video(video_url, idx, total, metadata, chapters_text, tmp, pu
     encoded = out_dir / 'encoded.m4a'
 
     def enc_progress(pct):
-        push_progress(int(40 + pct * 0.40), f'{label}Kodierung {pct}%')
+        push_progress(int(40 + pct * 0.40), f'{label}Encoding {pct}%')
 
     ok = encode_with_progress(FFMPEG, audio_file, encoded, enc_name, target_br, duration_sec, enc_progress)
     if not ok:
-        raise RuntimeError(f'{label}Encoding fehlgeschlagen')
-    push('log', f'{label}✅ Kodierung abgeschlossen')
+        raise RuntimeError(f'{label}Encoding failed')
+    push('log', f'{label}✅ Encoding completed')
 
     # ── Mux ───────────────────────────────────
-    push('log', f'{label}📦 Erstelle M4B...')
+    push('log', f'{label}📦 Creating M4B...')
     push_progress(82, f'{label}Muxing...')
 
     safe_title = re.sub(r'[<>:"/\\|?*]', '_', raw_title)[:200]
@@ -582,13 +582,13 @@ def process_single_video(video_url, idx, total, metadata, chapters_text, tmp, pu
                 str(final_m4b)]
     r = subprocess.run(mux_cmd, capture_output=True, text=True)
     if r.returncode != 0:
-        raise RuntimeError(f'Muxing fehlgeschlagen: {r.stderr[-300:]}')
+        raise RuntimeError(f'Muxing failed: {r.stderr[-300:]}')
 
     dest = Path(output_dir) / final_m4b.name
     dest.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(str(final_m4b), str(dest))
     size_mb = dest.stat().st_size / (1024 * 1024)
-    push('log', f'{label}✅ Gespeichert: {dest.name} ({size_mb:.1f} MB)')
+    push('log', f'{label}✅ Saved: {dest.name} ({size_mb:.1f} MB)')
     return str(dest)
 
 
@@ -627,7 +627,7 @@ def run_conversion(job_id, videos, shared_meta, chapters_text, output_dir):
         log.debug('[job:%s] PROG   %3d%%  %s', job_id[:8], pct, label)
 
     if not FFMPEG:
-        push('error', '❌ FFmpeg nicht gefunden.')
+        push('error', '❌ FFmpeg not found.')
         return
 
     try:
@@ -635,7 +635,7 @@ def run_conversion(job_id, videos, shared_meta, chapters_text, output_dir):
             tmp   = Path(tmp)
             total = len(videos)
             produced = []
-            push_progress(2, 'Gestartet')
+            push_progress(2, 'Started')
 
             for idx, vid in enumerate(videos, 1):
                 push('stage', f'Video {idx}/{total}: {vid.get("title","") or "…"}')
@@ -662,10 +662,10 @@ def run_conversion(job_id, videos, shared_meta, chapters_text, output_dir):
                     produced.append(dest)
                     push_progress(int(2 + idx/total * 95), f'{idx}/{total} fertig')
                 except Exception as vid_err:
-                    push('log', f'[{idx}/{total}] ❌ Übersprungen: {vid_err}')
-                    push_progress(int(2 + idx/total * 95), f'{idx}/{total} fehlgeschlagen — weiter')
+                    push('log', f'[{idx}/{total}] ❌ Skipped: {vid_err}')
+                    push_progress(int(2 + idx/total * 95), f'{idx}/{total} Failed — Continue')
 
-            push_progress(100, 'Fertig')
+            push_progress(100, 'Finished')
             push('done', json.dumps(produced))
 
     except Exception as e:
@@ -734,7 +734,7 @@ def api_abs_config():
         return jsonify({'ok': True, 'active': True, 'libraries': lib_names})
     except Exception as e:
         log.warning('ABS connection test failed: %s', e)
-        return jsonify({'error': f'Verbindung fehlgeschlagen: {e}'}), 400
+        return jsonify({'error': f'Connection failed: {e}'}), 400
 
 @app.route('/api/abs-data')
 def api_abs_data():
@@ -743,8 +743,8 @@ def api_abs_data():
     if result is None:
         cfg = load_config()
         if not cfg.get('abs_url') or not cfg.get('abs_token'):
-            return jsonify({'error': 'Audiobookshelf nicht konfiguriert', 'unconfigured': True}), 200
-        return jsonify({'error': 'ABS nicht erreichbar — Details im Log prüfen'}), 503
+            return jsonify({'error': 'Audiobookshelf not configured', 'unconfigured': True}), 200
+        return jsonify({'error': 'ABS not reachable — check details in the log'}), 503
     return jsonify(result)
 
 @app.route('/api/abs-debug')
@@ -755,7 +755,7 @@ def api_abs_debug():
     token = cfg.get('abs_token', '').strip()
     lib_id = cfg.get('abs_library_id', '')
     if not url or not token:
-        return jsonify({'error': 'ABS nicht konfiguriert'}), 400
+        return jsonify({'error': 'ABS not configured'}), 400
     try:
         out = {}
         out['libraries']  = _abs_fetch(url, token, '/api/libraries')
@@ -777,7 +777,7 @@ def api_set_cookies():
         return jsonify({'ok': True, 'active': False})
     p = Path(path)
     if not p.is_file():
-        return jsonify({'error': f'Datei nicht gefunden: {path}'}), 400
+        return jsonify({'error': f'File not found: {path}'}), 400
     cfg['cookies_file'] = path
     save_config(cfg)
     return jsonify({'ok': True, 'active': True, 'path': path})
@@ -793,7 +793,7 @@ def api_upload_cookies():
         return jsonify({'ok': True, 'active': False})
     lines = [l for l in content.splitlines() if l.strip()]
     if not any('youtube.com' in l or 'google.com' in l or 'yt' in l.lower() for l in lines):
-        return jsonify({'error': 'Keine YouTube-Cookies gefunden. Bitte vollständige cookies.txt einfügen.'}), 400
+        return jsonify({'error': 'No YouTube cookies found. Please insert the complete cookies.txt.'}), 400
     if not content.startswith('# Netscape HTTP Cookie File'):
         content = '# Netscape HTTP Cookie File\n' + content
     cookies_path = Path(__file__).parent / 'cookies.txt'
@@ -828,7 +828,7 @@ def api_browse():
 def api_mkdir():
     path = request.json.get('path', '').strip()
     if not path:
-        return jsonify({'error': 'Kein Pfad angegeben'}), 400
+        return jsonify({'error': 'No path specified'}), 400
     try:
         Path(path).mkdir(parents=True, exist_ok=True)
         return jsonify({'ok': True, 'path': path})
@@ -839,7 +839,7 @@ def api_mkdir():
 def api_set_output():
     path = request.json.get('path', '').strip()
     if not path:
-        return jsonify({'error': 'Kein Pfad angegeben'}), 400
+        return jsonify({'error': 'No path specified'}), 400
     try:
         Path(path).mkdir(parents=True, exist_ok=True)
         cfg = load_config()
@@ -860,7 +860,7 @@ def fmt_dur(sec):
 def api_info():
     url = request.json.get('url', '').strip()
     if not url:
-        return jsonify({'error': 'Keine URL'}), 400
+        return jsonify({'error': 'No URL'}), 400
     log.info('INFO  url=%s', url)
     try:
         opts = {'quiet': True, 'logger': QuietLog(), 'no_warnings': True,
@@ -916,11 +916,11 @@ def api_convert():
     if not videos:
         url = data.get('url', '').strip()
         if not url:
-            return jsonify({'error': 'Keine URL'}), 400
+            return jsonify({'error': 'No URL'}), 400
         videos = [{'url': url, 'title': data.get('title',''), 'author': data.get('author','')}]
 
     if not videos:
-        return jsonify({'error': 'Keine Videos angegeben'}), 400
+        return jsonify({'error': 'No videos provided'}), 400
 
     shared_meta = {
         'narrator':    data.get('narrator', ''),
@@ -937,7 +937,7 @@ def api_convert():
         'files':  [],
         'status': 'running',   # running | done | error
         'pct':    0,
-        'label':  'Gestartet',
+        'label':  'Started',
         'log':    [],          # last 200 lines for reconnect replay
     }
     log.info('CONVERT job=%s  videos=%d  output=%s', job_id[:8], len(videos), output_dir)
@@ -952,7 +952,7 @@ def api_convert():
 @app.route('/api/stream/<job_id>')
 def api_stream(job_id):
     if job_id not in jobs:
-        return jsonify({'error': 'Job nicht gefunden'}), 404
+        return jsonify({'error': 'Job not found'}), 404
 
     def generate():
         q = jobs[job_id]['queue']
@@ -977,7 +977,7 @@ def api_stream(job_id):
 @app.route('/api/files/<job_id>')
 def api_files(job_id):
     if job_id not in jobs:
-        return jsonify({'error': 'Job nicht gefunden'}), 404
+        return jsonify({'error': 'Job not found'}), 404
     result = []
     for i, f in enumerate(jobs[job_id].get('files', [])):
         p = Path(f)
@@ -992,7 +992,7 @@ def api_job_status(job_id):
     Returns current progress, recent log lines, and final status.
     Used when the SSE connection was lost (e.g. client sleep) and needs to resync."""
     if job_id not in jobs:
-        return jsonify({'error': 'Job nicht gefunden', 'gone': True}), 404
+        return jsonify({'error': 'Job not found', 'gone': True}), 404
     job = jobs[job_id]
     return jsonify({
         'status': job.get('status', 'running'),
@@ -1007,15 +1007,15 @@ def api_job_status(job_id):
 
 if __name__ == '__main__':
     log.info('='*60)
-    log.info('YouTube → Audiobook  gestartet')
+    log.info('YouTube → Audiobook  started')
     log.info('FFmpeg:      %s', FFMPEG or '❌ FEHLT')
     log.info('Encoder:     %s', ENCODER_INFO[2])
     log.info('CPU-Kerne:   %d', CPU_COUNT)
     log.info('Ausgabe:     %s', load_config()["output_dir"])
     log.info('Log-Datei:   %s', LOG_FILE)
     log.info('='*60)
-    print(f"🎧  YouTube → Audiobook  |  FFmpeg: {FFMPEG or '❌ FEHLT'}  |  Encoder: {ENCODER_INFO[2]}  |  CPUs: {CPU_COUNT}")
-    print(f"📁  Ausgabeordner: {load_config()['output_dir']}")
-    print(f"📋  Log-Datei:     {LOG_FILE}")
+    print(f"🎧  YouTube → Audiobook  |  FFmpeg: {FFMPEG or '❌ Missing'}  |  Encoder: {ENCODER_INFO[2]}  |  CPUs: {CPU_COUNT}")
+    print(f"📁  Output folder: {load_config()['output_dir']}")
+    print(f"📋  Log file:     {LOG_FILE}")
     print("🌐  http://localhost:5000\n")
     app.run(debug=False, host='0.0.0.0', port=5000, threaded=True)

@@ -1,5 +1,5 @@
-.vscode/
-venv/
+.vscode/*
+venv/*
 config.json
 cookies.txt
 audiobook.log
